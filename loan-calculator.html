@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLIDIS - Calculateur de Prêts</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1e3a5f;
+            --primary-light: #2d5a8f;
+            --accent: #f59e0b;
+            --accent-light: #fbbf24;
+            --success: #10b981;
+            --danger: #ef4444;
+            --neutral-bg: #f8fafc;
+            --neutral-border: #e2e8f0;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(30, 58, 95, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            padding: 24px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--neutral-border);
+            background: var(--neutral-bg);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid var(--neutral-border);
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .input-row .input-group {
+            margin-bottom: 0;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(30, 58, 95, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+            color: var(--white);
+            margin-top: 10px;
+        }
+
+        .btn-secondary:active {
+            background: var(--accent-light);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, rgba(245, 158, 11, 0.05) 100%);
+            border: 1.5px solid var(--neutral-border);
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-card.active {
+            display: block;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--neutral-border);
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .result-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: right;
+        }
+
+        .result-row.highlight .result-value {
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 12px;
+            display: none;
+        }
+
+        .schedule-table.active {
+            display: table;
+        }
+
+        .schedule-table th {
+            background: var(--primary);
+            color: var(--white);
+            padding: 10px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .schedule-table th:first-child {
+            text-align: left;
+        }
+
+        .schedule-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--neutral-border);
+            text-align: right;
+        }
+
+        .schedule-table td:first-child {
+            text-align: left;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .schedule-table tr:nth-child(even) {
+            background: rgba(248, 250, 252, 0.5);
+        }
+
+        .info-box {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--success);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        .toggle-btn {
+            background: var(--neutral-bg);
+            border: 1.5px solid var(--neutral-border);
+            color: var(--text-dark);
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .toggle-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--danger);
+            padding: 12px;
+            border-radius: 6px;
+            color: var(--danger);
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        @media (max-height: 800px) {
+            .container {
+                max-height: none;
+            }
+            .content {
+                max-height: none;
+            }
+        }
+
+        .currency-hint {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .input-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%231e3a5f' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 SOLIDIS</h1>
+            <p>Calculateur Financier</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="echanceier">Échéancier</button>
+            <button class="tab-btn" data-tab="interet">Intérêts</button>
+            <button class="tab-btn" data-tab="inverse">Calcul Inverse</button>
+        </div>
+
+        <div class="content">
+            <!-- Tab 1: Échéancier -->
+            <div class="tab-content active" id="echanceier">
+                <div class="info-box">
+                    Calculez le calendrier complet de remboursement d'un prêt avec montants des échéances et intérêts.
+                </div>
+
+                <div class="input-group">
+                    <label>Montant du prêt (MGA)</label>
+                    <input type="number" id="loan-amount" placeholder="5 000 000" step="1000" min="0">
+                    <div class="currency-hint">Montant emprunté</div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Taux annuel (%)</label>
+                        <input type="number" id="loan-rate" placeholder="12" step="0.01" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Durée (mois)</label>
+                        <input type="number" id="loan-months" placeholder="24" step="1" min="1">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Type de calcul</label>
+                    <select id="loan-type">
+                        <option value="constant" selected>Échéances constantes (Bancaire)</option>
+                        <option value="amort">Amortissement constant</option>
+                        <option value="interet">Intérêt simple mensuel</option>
+                        <option value="in-fine">Intérêt in-fine</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateSchedule()">Calculer l'Échéancier</button>
+
+                <div class="result-card" id="schedule-result">
+                    <div class="result-row">
+                        <div class="result-label">Montant total à rembourser</div>
+                        <div class="result-value" id="schedule-total">0 MGA</div>
+                    </div>
+                    <div class="result-row">
+                        <div class="result-label">Intérêts totaux</div>
+                        <div class="result-value" id="schedule-interest">0 MGA</div>
+                    </div>
+                    <div class="result-row highlight">
+                        <div class="result-label">Mensualité</div>
+                        <div class="result-value" id="schedule-monthly">0 MGA</div>
+                    </div>
+                    <button class="btn toggle-btn" id="toggle-schedule" onclick="toggleSchedule()">Afficher le calendrier</button>
+                    <table class="schedule-table" id="schedule-table">
+                        <thead>
+                            <tr>
+                                <th>Mois</th>
+                                <th>Intérêts</th>
+                                <th>Capital</th>
+                                <th>Mensualité</th>
+                                <th>Solde</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="error-message" id="schedule-error"></div>
+            </div>
+
+            <!-- Tab 2: Intérêts Capitalisés -->
+            <div class="tab-content" id="interet">
+                <div class="info-box">
+                    Calculez les intérêts capitalisés (composés) sur une avance ou un placement.
+                </div>
+
+                <div class="input-group">
+                    <label>Montant principal (MGA)</label>
+                    <input type="number" id="principal" placeholder="1 000 000" step="1000" min="0">
+                    <div class="currency-hint">Montant initial investi ou emprunté</div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Taux annuel (%)</label>
+                        <input type="number" id="rate-annual" placeholder="8" step="0.01" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Période (années)</label>
+                        <input type="number" id="period-years" placeholder="5" step="0.1" min="0">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Fréquence de capitalisation</label>
+                    <select id="frequency">
+                        <option value="annuel">Annuelle</option>
+                        <option value="semestre">Semestrielle</option>
+                        <option value="trimestre">Trimestrielle</option>
+                        <option value="mensuel" selected>Mensuelle</option>
+                        <option value="quotidien">Quotidienne</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateInterest()">Calculer les Intérêts</button>
+
+                <div class="result-card" id="interest-result">
+                    <div class="result-row">
+                        <div class="result-label">Montant principal</div>
+                        <div class="result-value" id="interest-principal">0 MGA</div>
+                    </div>
+                    <div class="result-row">
+                        <div class="result-label">Intérêts capitalisés</div>
+                        <div class="result-value" id="interest-gained">0 MGA</div>
+                    </div>
+                    <div class="result-row highlight">
+                        <div class="result-label">Montant final</div>
+                        <div class="result-value" id="interest-final">0 MGA</div>
+                    </div>
+                    <div class="result-row">
+                        <div class="result-label">Taux effectif annuel</div>
+                        <div class="result-value" id="interest-taea">0%</div>
+                    </div>
+                </div>
+
+                <div class="error-message" id="interest-error"></div>
+            </div>
+
+            <!-- Tab 3: Calcul Inverse -->
+            <div class="tab-content" id="inverse">
+                <div class="info-box">
+                    Estimez le salaire nécessaire en fonction de la quotité cessible pour accéder au crédit.
+                </div>
+
+                <div class="input-group">
+                    <label>Montant du crédit demandé (MGA)</label>
+                    <input type="number" id="credit-amount" placeholder="5 000 000" step="1000" min="0">
+                    <div class="currency-hint">Montant que vous souhaitez emprunter</div>
+                </div>
+
+                <div class="input-row">
+                    <div class="input-group">
+                        <label>Taux annuel (%)</label>
+                        <input type="number" id="credit-rate" placeholder="12" step="0.01" min="0" max="100">
+                    </div>
+                    <div class="input-group">
+                        <label>Durée (mois)</label>
+                        <input type="number" id="credit-months" placeholder="24" step="1" min="1">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Quotité cessible (%)</label>
+                    <input type="number" id="quota-rate" placeholder="50" step="0.1" min="0" max="100">
+                    <div class="currency-hint">Pourcentage du salaire pouvant être affecté au crédit</div>
+                </div>
+
+                <div class="input-group">
+                    <label>Type de calcul</label>
+                    <select id="credit-type">
+                        <option value="constant" selected>Échéances constantes (Bancaire)</option>
+                        <option value="amort">Amortissement constant</option>
+                        <option value="interet">Intérêt simple mensuel</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateInverse()">Calculer le Salaire Requis</button>
+
+                <div class="result-card" id="inverse-result">
+                    <div class="result-row">
+                        <div class="result-label">Mensualité du crédit</div>
+                        <div class="result-value" id="inverse-monthly">0 MGA</div>
+                    </div>
+                    <div class="result-row highlight">
+                        <div class="result-label">Salaire minimum requis</div>
+                        <div class="result-value" id="inverse-salary">0 MGA</div>
+                    </div>
+                    <div class="result-row">
+                        <div class="result-label">Part du salaire utilisée</div>
+                        <div class="result-value" id="inverse-quota">0%</div>
+                    </div>
+                    <div class="result-row">
+                        <div class="result-label">Salaire net disponible</div>
+                        <div class="result-value" id="inverse-available">0 MGA</div>
+                    </div>
+                </div>
+
+                <div class="error-message" id="inverse-error"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabName = this.dataset.tab;
+                
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                
+                this.classList.add('active');
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+
+        // Tab 1: Échéancier
+        function calculateSchedule() {
+            const amount = parseFloat(document.getElementById('loan-amount').value);
+            const rate = parseFloat(document.getElementById('loan-rate').value) / 100 / 12;
+            const months = parseInt(document.getElementById('loan-months').value);
+            const type = document.getElementById('loan-type').value;
+            const errorEl = document.getElementById('schedule-error');
+            const resultCard = document.getElementById('schedule-result');
+
+            errorEl.classList.remove('active');
+
+            if (!amount || amount <= 0 || !rate || rate < 0 || !months || months <= 0) {
+                errorEl.textContent = '⚠️ Veuillez remplir tous les champs correctement';
+                errorEl.classList.add('active');
+                resultCard.classList.remove('active');
+                return;
+            }
+
+            let schedule = [];
+            let balance = amount;
+            let totalInterest = 0;
+            let monthlyPayment = 0;
+
+            if (type === 'constant') {
+                // Échéances constantes: M = P * [r(1+r)^n] / [(1+r)^n - 1]
+                // C'est le système bancaire standard
+                if (rate === 0) {
+                    monthlyPayment = amount / months;
+                } else {
+                    const numerator = rate * Math.pow(1 + rate, months);
+                    const denominator = Math.pow(1 + rate, months) - 1;
+                    monthlyPayment = amount * (numerator / denominator);
+                }
+                
+                for (let i = 1; i <= months; i++) {
+                    const interest = balance * rate;
+                    const capital = monthlyPayment - interest;
+                    balance -= capital;
+                    totalInterest += interest;
+
+                    schedule.push({
+                        month: i,
+                        interest: interest,
+                        capital: capital,
+                        payment: monthlyPayment,
+                        balance: Math.max(0, balance)
+                    });
+                }
+            } else if (type === 'amort') {
+                // Amortissement constant: même capital chaque mois
+                const monthlyCapital = amount / months;
+                
+                for (let i = 1; i <= months; i++) {
+                    const interest = balance * rate;
+                    const payment = monthlyCapital + interest;
+                    balance -= monthlyCapital;
+                    totalInterest += interest;
+
+                    schedule.push({
+                        month: i,
+                        interest: interest,
+                        capital: monthlyCapital,
+                        payment: payment,
+                        balance: Math.max(0, balance)
+                    });
+                }
+                monthlyPayment = (amount / months) + (totalInterest / months);
+            } else if (type === 'interet') {
+                // Intérêt simple: intérêt sur le montant initial
+                const monthlyCapital = amount / months;
+                const monthlyInterest = (amount * (parseFloat(document.getElementById('loan-rate').value) / 100)) / months;
+                
+                for (let i = 1; i <= months; i++) {
+                    const payment = monthlyCapital + monthlyInterest;
+                    balance -= monthlyCapital;
+                    totalInterest += monthlyInterest;
+
+                    schedule.push({
+                        month: i,
+                        interest: monthlyInterest,
+                        capital: monthlyCapital,
+                        payment: payment,
+                        balance: Math.max(0, balance)
+                    });
+                }
+                monthlyPayment = (amount / months) + ((amount * (parseFloat(document.getElementById('loan-rate').value) / 100)) / months);
+            } else if (type === 'in-fine') {
+                // In-fine: intérêts chaque mois, capital à la fin
+                const monthlyInterest = amount * rate;
+                
+                for (let i = 1; i <= months; i++) {
+                    if (i === months) {
+                        schedule.push({
+                            month: i,
+                            interest: monthlyInterest,
+                            capital: amount,
+                            payment: monthlyInterest + amount,
+                            balance: 0
+                        });
+                        totalInterest += monthlyInterest;
+                    } else {
+                        schedule.push({
+                            month: i,
+                            interest: monthlyInterest,
+                            capital: 0,
+                            payment: monthlyInterest,
+                            balance: amount
+                        });
+                        totalInterest += monthlyInterest;
+                    }
+                }
+            }
+
+            const totalPayment = monthlyPayment * months;
+
+            document.getElementById('schedule-total').textContent = formatNumber(totalPayment) + ' MGA';
+            document.getElementById('schedule-interest').textContent = formatNumber(totalInterest) + ' MGA';
+            document.getElementById('schedule-monthly').textContent = formatNumber(monthlyPayment) + ' MGA';
+
+            populateScheduleTable(schedule);
+            resultCard.classList.add('active');
+            document.getElementById('toggle-schedule').classList.remove('active');
+            document.getElementById('schedule-table').classList.remove('active');
+        }
+
+        function populateScheduleTable(schedule) {
+            const tbody = document.getElementById('schedule-tbody');
+            tbody.innerHTML = '';
+
+            schedule.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${row.month}</td>
+                    <td>${formatNumber(row.interest)}</td>
+                    <td>${formatNumber(row.capital)}</td>
+                    <td>${formatNumber(row.payment)}</td>
+                    <td>${formatNumber(row.balance)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function toggleSchedule() {
+            const table = document.getElementById('schedule-table');
+            const btn = document.getElementById('toggle-schedule');
+            table.classList.toggle('active');
+            btn.classList.toggle('active');
+        }
+
+        // Tab 2: Intérêts Capitalisés
+        function calculateInterest() {
+            const principal = parseFloat(document.getElementById('principal').value);
+            const rateAnnual = parseFloat(document.getElementById('rate-annual').value) / 100;
+            const years = parseFloat(document.getElementById('period-years').value);
+            const frequency = document.getElementById('frequency').value;
+            const errorEl = document.getElementById('interest-error');
+            const resultCard = document.getElementById('interest-result');
+
+            errorEl.classList.remove('active');
+
+            if (!principal || principal <= 0 || !rateAnnual || rateAnnual < 0 || !years || years <= 0) {
+                errorEl.textContent = '⚠️ Veuillez remplir tous les champs correctement';
+                errorEl.classList.add('active');
+                resultCard.classList.remove('active');
+                return;
+            }
+
+            let n = 1; // Nombre de fois par an
+            if (frequency === 'semestre') n = 2;
+            else if (frequency === 'trimestre') n = 4;
+            else if (frequency === 'mensuel') n = 12;
+            else if (frequency === 'quotidien') n = 365;
+
+            // Formule: A = P(1 + r/n)^(nt)
+            const final = principal * Math.pow(1 + rateAnnual / n, n * years);
+            const interest = final - principal;
+            const taea = (Math.pow(final / principal, 1 / years) - 1) * 100;
+
+            document.getElementById('interest-principal').textContent = formatNumber(principal) + ' MGA';
+            document.getElementById('interest-gained').textContent = formatNumber(interest) + ' MGA';
+            document.getElementById('interest-final').textContent = formatNumber(final) + ' MGA';
+            document.getElementById('interest-taea').textContent = taea.toFixed(2) + '%';
+
+            resultCard.classList.add('active');
+        }
+
+        // Tab 3: Calcul Inverse
+        function calculateInverse() {
+            const amount = parseFloat(document.getElementById('credit-amount').value);
+            const rate = parseFloat(document.getElementById('credit-rate').value) / 100 / 12;
+            const months = parseInt(document.getElementById('credit-months').value);
+            const quota = parseFloat(document.getElementById('quota-rate').value) / 100;
+            const type = document.getElementById('credit-type').value;
+            const errorEl = document.getElementById('inverse-error');
+            const resultCard = document.getElementById('inverse-result');
+
+            errorEl.classList.remove('active');
+
+            if (!amount || amount <= 0 || !rate || rate < 0 || !months || months <= 0 || quota <= 0 || quota > 1) {
+                errorEl.textContent = '⚠️ Veuillez remplir tous les champs correctement';
+                errorEl.classList.add('active');
+                resultCard.classList.remove('active');
+                return;
+            }
+
+            let monthlyPayment;
+
+            if (type === 'constant') {
+                // Échéances constantes: M = P * [r(1+r)^n] / [(1+r)^n - 1]
+                if (rate === 0) {
+                    monthlyPayment = amount / months;
+                } else {
+                    const numerator = rate * Math.pow(1 + rate, months);
+                    const denominator = Math.pow(1 + rate, months) - 1;
+                    monthlyPayment = amount * (numerator / denominator);
+                }
+            } else if (type === 'amort') {
+                // Amortissement constant
+                const monthlyCapital = amount / months;
+                const totalInterest = (amount * (parseFloat(document.getElementById('credit-rate').value) / 100) * (months + 1)) / (2 * 12);
+                monthlyPayment = (amount + totalInterest) / months;
+            } else {
+                // Intérêt simple
+                monthlyPayment = (amount / months) + (amount * (parseFloat(document.getElementById('credit-rate').value) / 100) / months);
+            }
+
+            const requiredSalary = monthlyPayment / quota;
+            const availableSalary = requiredSalary - monthlyPayment;
+
+            document.getElementById('inverse-monthly').textContent = formatNumber(monthlyPayment) + ' MGA';
+            document.getElementById('inverse-salary').textContent = formatNumber(requiredSalary) + ' MGA';
+            document.getElementById('inverse-quota').textContent = (quota * 100).toFixed(1) + '%';
+            document.getElementById('inverse-available').textContent = formatNumber(availableSalary) + ' MGA';
+
+            resultCard.classList.add('active');
+        }
+
+        // Utility functions
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('fr-FR');
+        }
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const activeTab = document.querySelector('.tab-content.active');
+                if (activeTab.id === 'echanceier') calculateSchedule();
+                else if (activeTab.id === 'interet') calculateInterest();
+                else if (activeTab.id === 'inverse') calculateInverse();
+            }
+        });
+
+        // Format inputs with commas
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.value) {
+                    this.value = parseFloat(this.value);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
