@@ -31,7 +31,7 @@ Calculatrice web pour le calcul d’échéanciers de prêts, d’intérêts capi
 
 ## 🚀 Accès Rapide
 
-**URL:** <https://[votre-username].github.io/solidis-calculator>
+**URL:** <https://ainarafely-web.github.io/Solidis-calculator/>
 
 ### Sur iPhone
 

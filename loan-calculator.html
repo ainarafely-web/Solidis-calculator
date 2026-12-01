@@ -420,7 +420,7 @@
                         <div class="result-value" id="schedule-interest">0 MGA</div>
                     </div>
                     <div class="result-row highlight">
-                        <div class="result-label">Mensualité</div>
+                        <div class="result-label" id="schedule-monthly-label">Mensualité</div>
                         <div class="result-value" id="schedule-monthly">0 MGA</div>
                     </div>
                     <button class="btn toggle-btn" id="toggle-schedule" onclick="toggleSchedule()">Afficher le calendrier</button>
@@ -588,7 +588,7 @@
 
             errorEl.classList.remove('active');
 
-            if (!amount || amount <= 0 || !rate || rate < 0 || !months || months <= 0) {
+            if (!amount || amount <= 0 || isNaN(rate) || rate < 0 || !months || months <= 0) {
                 errorEl.textContent = '⚠️ Veuillez remplir tous les champs correctement';
                 errorEl.classList.add('active');
                 resultCard.classList.remove('active');
@@ -647,7 +647,7 @@
             } else if (type === 'interet') {
                 // Intérêt simple: intérêt sur le montant initial
                 const monthlyCapital = amount / months;
-                const monthlyInterest = (amount * (parseFloat(document.getElementById('loan-rate').value) / 100)) / months;
+                const monthlyInterest = amount * rate; // capital initial x taux annuel / 12
                 
                 for (let i = 1; i <= months; i++) {
                     const payment = monthlyCapital + monthlyInterest;
@@ -662,7 +662,7 @@
                         balance: Math.max(0, balance)
                     });
                 }
-                monthlyPayment = (amount / months) + ((amount * (parseFloat(document.getElementById('loan-rate').value) / 100)) / months);
+                monthlyPayment = monthlyCapital + monthlyInterest;
             } else if (type === 'in-fine') {
                 // In-fine: intérêts chaque mois, capital à la fin
                 const monthlyInterest = amount * rate;
@@ -688,13 +688,16 @@
                         totalInterest += monthlyInterest;
                     }
                 }
+                monthlyPayment = monthlyInterest;
             }
 
-            const totalPayment = monthlyPayment * months;
+            const totalPayment = amount + totalInterest;
 
             document.getElementById('schedule-total').textContent = formatNumber(totalPayment) + ' MGA';
             document.getElementById('schedule-interest').textContent = formatNumber(totalInterest) + ' MGA';
             document.getElementById('schedule-monthly').textContent = formatNumber(monthlyPayment) + ' MGA';
+            const labels = { constant: 'Mensualité', amort: 'Mensualité moyenne', interet: 'Mensualité', 'in-fine': 'Mensualité (intérêts seuls)' };
+            document.getElementById('schedule-monthly-label').textContent = labels[type];
 
             populateScheduleTable(schedule);
             resultCard.classList.add('active');
@@ -737,7 +740,7 @@
 
             errorEl.classList.remove('active');
 
-            if (!principal || principal <= 0 || !rateAnnual || rateAnnual < 0 || !years || years <= 0) {
+            if (!principal || principal <= 0 || isNaN(rateAnnual) || rateAnnual < 0 || !years || years <= 0) {
                 errorEl.textContent = '⚠️ Veuillez remplir tous les champs correctement';
                 errorEl.classList.add('active');
                 resultCard.classList.remove('active');
@@ -775,7 +778,7 @@
 
             errorEl.classList.remove('active');
 
-            if (!amount || amount <= 0 || !rate || rate < 0 || !months || months <= 0 || quota <= 0 || quota > 1) {
+            if (!amount || amount <= 0 || isNaN(rate) || rate < 0 || !months || months <= 0 || isNaN(quota) || quota <= 0 || quota > 1) {
                 errorEl.textContent = '⚠️ Veuillez remplir tous les champs correctement';
                 errorEl.classList.add('active');
                 resultCard.classList.remove('active');
@@ -795,12 +798,11 @@
                 }
             } else if (type === 'amort') {
                 // Amortissement constant
-                const monthlyCapital = amount / months;
-                const totalInterest = (amount * (parseFloat(document.getElementById('credit-rate').value) / 100) * (months + 1)) / (2 * 12);
-                monthlyPayment = (amount + totalInterest) / months;
+                // On retient la 1re échéance, la plus élevée (c'est elle qui doit respecter la quotité)
+                monthlyPayment = (amount / months) + amount * rate;
             } else {
                 // Intérêt simple
-                monthlyPayment = (amount / months) + (amount * (parseFloat(document.getElementById('credit-rate').value) / 100) / months);
+                monthlyPayment = (amount / months) + amount * rate;
             }
 
             const requiredSalary = monthlyPayment / quota;
