@@ -1,264 +1,556 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SOLIDIS - Calculateur Financier pour échéanciers de prêts, intérêts capitalisés et estimations salariales">
-    <meta name="theme-color" content="#1e3a5f">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="SOLIDIS Prêts">
-    <title>SOLIDIS - Calculateur Financier</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%231e3a5f'>💰</text></svg>">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="SOLIDIS — calculateur financier : échéancier, capacité d'emprunt, quotité cessible, salaire requis, intérêts capitalisés">
+<meta name="theme-color" content="#005A7F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SOLIDIS Calcul">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<title>SOLIDIS · Calculateur financier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Palette tirée du logo SOLIDIS */
+  :root {
+    --petrole: #005A7F;
+    --petrole-fonce: #004561;
+    --lagon: #1E937F;
+    --lagon-clair: #DDF1EC;
+    --brume: #EEF3F4;
+    --encre: #12313D;
+    --ardoise: #5E7480;
+    --filet: #D8E2E6;
+    --alerte: #B4442F;
+    --blanc: #FFFFFF;
+    --rayon: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+    background: var(--brume);
+    color: var(--encre);
+    font-size: 16px;
+    line-height: 1.45;
+    min-height: 100vh;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--lagon); outline-offset: 2px; border-radius: 8px; }
 
-        :root {
-            --primary: #1e3a5f;
-            --primary-light: #2d5a8f;
-            --accent: #f59e0b;
-            --accent-light: #fbbf24;
-            --success: #10b981;
-            --danger: #ef4444;
-            --neutral-bg: #f8fafc;
-            --neutral-border: #e2e8f0;
-            --text-dark: #1f2937;
-            --text-light: #6b7280;
-            --white: #ffffff;
-        }
+  /* ---------- En-tête ---------- */
+  .entete {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--blanc);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid var(--filet);
+  }
+  .entete img { height: 30px; width: auto; display: block; }
+  .entete .marque { display: flex; flex-direction: column; line-height: 1.15; }
+  .entete .marque b { font-weight: 800; letter-spacing: .02em; color: var(--petrole); font-size: 15px; }
+  .entete .marque span { font-size: 13px; color: var(--ardoise); }
+  .retour {
+    display: none; align-items: center; gap: 4px;
+    background: none; border: 0; padding: 6px 8px 6px 0; cursor: pointer;
+    color: var(--petrole); font-weight: 700; font-size: 15px;
+  }
+  .retour svg { width: 20px; height: 20px; }
+  body.outil .retour { display: inline-flex; }
+  body.outil .entete img { display: none; }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: var(--text-dark);
-            min-height: 100vh;
-            padding: 16px;
-            overflow-x: hidden;
-        }
+  main { max-width: 560px; margin: 0 auto; padding: 0 16px; }
+  .ecran { display: none; }
+  .ecran.actif { display: block; }
 
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-            background: var(--white);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(30, 58, 95, 0.3);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            max-height: 100vh;
-        }
+  /* ---------- Accueil ---------- */
+  .accueil-titre { padding: 26px 4px 6px; }
+  .accueil-titre h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
+  .accueil-titre p { color: var(--ardoise); margin-top: 6px; }
+  .groupe { margin-top: 22px; }
+  .groupe h2 { font-size: 14px; font-weight: 700; color: var(--ardoise); padding: 0 4px 8px; }
+  .liste { background: var(--blanc); border-radius: var(--rayon); overflow: hidden; }
+  .liste button {
+    width: 100%; display: flex; align-items: center; gap: 14px;
+    background: none; border: 0; text-align: left; cursor: pointer;
+    padding: 16px; border-top: 1px solid var(--filet);
+  }
+  .liste button:first-child { border-top: 0; }
+  .liste button:active { background: var(--brume); }
+  .pastille {
+    flex: none; width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center; background: var(--lagon-clair); color: var(--lagon);
+  }
+  .liste .emprunt .pastille { background: #E0ECF2; color: var(--petrole); }
+  .pastille svg { width: 22px; height: 22px; }
+  .liste .texte { flex: 1; min-width: 0; }
+  .liste .texte b { display: block; font-weight: 700; font-size: 16px; }
+  .liste .texte span { display: block; font-size: 14px; color: var(--ardoise); margin-top: 2px; }
+  .chevron { flex: none; width: 18px; height: 18px; color: #9FB2BA; }
+  .note-bas { font-size: 13px; color: var(--ardoise); text-align: center; margin-top: 26px; }
 
-        .header {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: var(--white);
-            padding: 24px 20px;
-            text-align: center;
-        }
+  /* ---------- Écran d'outil ---------- */
+  .outil-titre { padding: 22px 4px 14px; }
+  .outil-titre h1 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+  .outil-titre p { color: var(--ardoise); margin-top: 4px; font-size: 15px; }
 
-        .header h1 {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 4px;
-            letter-spacing: -0.5px;
-        }
+  .saisie { background: var(--blanc); border-radius: var(--rayon) var(--rayon) 0 0; padding: 6px 16px 22px; }
+  .champ { padding-top: 14px; min-width: 0; }
+  .champ label { display: block; font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .champ .aide { font-size: 13px; color: var(--ardoise); margin-top: 5px; min-height: 1em; }
+  .boite {
+    display: flex; align-items: center;
+    border: 1.5px solid var(--filet); border-radius: 12px; background: var(--blanc);
+    transition: border-color .15s;
+  }
+  .boite:focus-within { border-color: var(--petrole); }
+  .boite input, .boite select {
+    flex: 1; min-width: 0; width: 100%; border: 0; background: none; outline: none;
+    padding: 13px 12px; font-size: 18px; font-weight: 600;
+  }
+  .boite select { font-size: 16px; appearance: none; -webkit-appearance: none; cursor: pointer; }
+  .boite .unite { padding-right: 14px; color: var(--ardoise); font-weight: 600; font-size: 15px; white-space: nowrap; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
-        .header p {
-            font-size: 14px;
-            opacity: 0.9;
-            font-weight: 500;
-        }
+  /* Le bandeau de résultat : bord supérieur en vague, comme le logo */
+  .resultat { position: relative; background: var(--petrole); color: var(--blanc); border-radius: 0 0 var(--rayon) var(--rayon); padding: 6px 18px 20px; }
+  .vague { display: block; width: calc(100% + 36px); margin: -6px -18px 4px; height: 38px; background: var(--blanc); }
+  .vague path { fill: var(--petrole); }
+  .resultat .libelle { font-size: 15px; opacity: .85; font-weight: 600; }
+  .resultat .chiffre { font-size: clamp(34px, 10vw, 44px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin-top: 2px; word-break: break-word; }
+  .resultat .chiffre small { font-size: .45em; font-weight: 700; opacity: .8; margin-left: 4px; letter-spacing: 0; }
+  .resultat .chiffre.vide { opacity: .45; }
+  .lignes { margin-top: 14px; border-top: 1px solid rgba(255,255,255,.18); }
+  .lignes div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 15px; }
+  .lignes div:last-child { border-bottom: 0; }
+  .lignes span { opacity: .82; }
+  .lignes b { font-weight: 700; text-align: right; }
+  .erreur { margin-top: 10px; background: rgba(255,255,255,.12); border-left: 3px solid #FFB4A3; padding: 9px 12px; border-radius: 8px; font-size: 14px; display: none; }
+  .erreur.visible { display: block; }
 
-        .content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 40px 20px;
-            text-align: center;
-        }
+  .bouton-tableau {
+    width: 100%; margin-top: 14px; padding: 14px; border-radius: 12px; cursor: pointer;
+    background: var(--blanc); color: var(--petrole); border: 1.5px solid var(--filet);
+    font-weight: 700; font-size: 15px; display: flex; justify-content: center; align-items: center; gap: 8px;
+  }
+  .bouton-tableau svg { width: 18px; height: 18px; transition: transform .2s; }
+  .bouton-tableau[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .tableau { display: none; margin-top: 10px; background: var(--blanc); border-radius: var(--rayon); overflow: hidden; }
+  .tableau.ouvert { display: block; }
+  .tableau .defile { max-height: 60vh; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 9px 6px; text-align: right; white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--brume); font-weight: 700; color: var(--ardoise); font-size: 12px; }
+  td:first-child, th:first-child { text-align: center; color: var(--ardoise); }
+  tbody tr:nth-child(even) { background: #F7FAFB; }
 
-        .logo {
-            font-size: 80px;
-            margin-bottom: 20px;
-            animation: bounce 2s ease-in-out infinite;
-        }
-
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-
-        h2 {
-            font-size: 22px;
-            color: var(--primary);
-            margin-bottom: 15px;
-            font-weight: 700;
-        }
-
-        .description {
-            font-size: 14px;
-            color: var(--text-light);
-            margin-bottom: 30px;
-            line-height: 1.6;
-        }
-
-        .features {
-            text-align: left;
-            background: var(--neutral-bg);
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 30px;
-        }
-
-        .feature-item {
-            display: flex;
-            align-items: start;
-            margin-bottom: 12px;
-            font-size: 13px;
-        }
-
-        .feature-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .feature-icon {
-            font-size: 18px;
-            margin-right: 10px;
-            min-width: 20px;
-        }
-
-        .feature-text {
-            color: var(--text-dark);
-            font-weight: 500;
-        }
-
-        .btn {
-            width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 12px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-            color: var(--white);
-            box-shadow: 0 4px 15px rgba(30, 58, 95, 0.3);
-            text-decoration: none;
-            display: inline-block;
-            width: 100%;
-        }
-
-        .btn-primary:active {
-            transform: scale(0.98);
-            box-shadow: 0 2px 8px rgba(30, 58, 95, 0.2);
-        }
-
-        .btn-secondary {
-            background: var(--accent);
-            color: var(--white);
-            text-decoration: none;
-            display: inline-block;
-            width: 100%;
-        }
-
-        .btn-secondary:active {
-            background: var(--accent-light);
-        }
-
-        .info-box {
-            background: rgba(16, 185, 129, 0.1);
-            border-left: 4px solid var(--success);
-            padding: 15px;
-            border-radius: 6px;
-            margin-top: 20px;
-            font-size: 12px;
-            color: var(--text-dark);
-            line-height: 1.6;
-            text-align: left;
-        }
-
-        .footer {
-            padding: 20px;
-            text-align: center;
-            font-size: 12px;
-            color: var(--text-light);
-            border-top: 1px solid var(--neutral-border);
-        }
-
-        .footer a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .footer a:hover {
-            text-decoration: underline;
-        }
-    </style>
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>💰 SOLIDIS</h1>
-            <p>Calculateur Financier</p>
-        </div>
 
-        <div class="content">
-            <div class="logo">💼</div>
-            
-            <h2>Bienvenue !</h2>
-            <p class="description">
-                L'outil de calcul pour vos échéanciers de prêts, intérêts capitalisés et estimations salariales.
-            </p>
+<header class="entete">
+  <button class="retour" onclick="allerA('')" aria-label="Retour au menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Menu
+  </button>
+  <img src="logo.png" alt="">
+  <div class="marque"><b>SOLIDIS</b><span>Calculateur financier</span></div>
+</header>
 
-            <div class="features">
-                <div class="feature-item">
-                    <span class="feature-icon">📊</span>
-                    <span class="feature-text">Échéanciers avec échéances constantes (système bancaire)</span>
-                </div>
-                <div class="feature-item">
-                    <span class="feature-icon">💹</span>
-                    <span class="feature-text">Calcul des intérêts composés et taux effectifs</span>
-                </div>
-                <div class="feature-item">
-                    <span class="feature-icon">💼</span>
-                    <span class="feature-text">Estimation du salaire requis par quotité cessible</span>
-                </div>
-                <div class="feature-item">
-                    <span class="feature-icon">📱</span>
-                    <span class="feature-text">Responsive - Fonctionne sur tous les appareils</span>
-                </div>
-                <div class="feature-item">
-                    <span class="feature-icon">⚡</span>
-                    <span class="feature-text">Hors ligne - Aucune connexion requise</span>
-                </div>
-                <div class="feature-item">
-                    <span class="feature-icon">🔒</span>
-                    <span class="feature-text">Sécurisé - Tous les calculs en local</span>
-                </div>
-            </div>
+<main>
 
-            <a href="loan-calculator.html" class="btn btn-primary">Ouvrir le Calculateur</a>
-            <a href="https://github.com/ainarafely-web/Solidis-calculator" class="btn btn-secondary">Voir sur GitHub</a>
+<!-- ================= ACCUEIL ================= -->
+<section class="ecran actif" id="ecran-accueil">
+  <div class="accueil-titre">
+    <h1>Que voulez-vous calculer&nbsp;?</h1>
+    <p>Montants en ariary, taux annuels, durées en mois.</p>
+  </div>
 
-            <div class="info-box">
-                <strong>💡 Conseil :</strong> Sur iPhone, ouvrez cette app dans Safari et sélectionnez « Ajouter à l'écran d'accueil » pour un accès rapide !
-            </div>
-        </div>
-
-        <div class="footer">
-            <p>SOLIDIS - Fonds de Garantie de Madagascar</p>
-            <p style="margin-top: 8px; font-size: 11px;">v1.1 • <a href="https://github.com/ainarafely-web/Solidis-calculator">GitHub</a></p>
-        </div>
+  <div class="groupe">
+    <h2>Crédit</h2>
+    <div class="liste">
+      <button class="emprunt" onclick="allerA('echeancier')">
+        <span class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h3M7 17h3M14 13h3M14 17h3"/></svg></span>
+        <span class="texte"><b>Échéancier</b><span>Mensualité et tableau d'amortissement</span></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="emprunt" onclick="allerA('capacite')">
+        <span class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M6 16V10M12 16V6M18 16v-8"/></svg></span>
+        <span class="texte"><b>Capacité d'emprunt</b><span>Le capital possible pour une mensualité donnée</span></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="emprunt" onclick="allerA('quotite')">
+        <span class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg></span>
+        <span class="texte"><b>Quotité cessible</b><span>Le prêt maximum selon le salaire</span></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <button class="emprunt" onclick="allerA('salaire')">
+        <span class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
+        <span class="texte"><b>Salaire requis</b><span>Le salaire minimum pour un crédit donné</span></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
     </div>
+  </div>
+
+  <div class="groupe">
+    <h2>Placement</h2>
+    <div class="liste">
+      <button onclick="allerA('capitalisation')">
+        <span class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
+        <span class="texte"><b>Intérêts capitalisés</b><span>Valeur finale d'un placement et taux effectif</span></span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="note-bas">Calculs effectués sur votre téléphone, sans connexion à un serveur.<br>Résultats indicatifs, hors frais et assurances.</p>
+</section>
+
+<!-- ================= ÉCHÉANCIER ================= -->
+<section class="ecran" id="ecran-echeancier" data-calc="calcEcheancier">
+  <div class="outil-titre"><h1>Échéancier</h1><p>Ce que coûte un crédit, mois par mois.</p></div>
+  <div class="saisie">
+    <div class="champ"><label for="ech-capital">Montant emprunté</label>
+      <div class="boite"><input id="ech-capital" class="montant" inputmode="numeric" value="10 000 000"><span class="unite">Ar</span></div></div>
+    <div class="duo">
+      <div class="champ"><label for="ech-taux">Taux annuel</label>
+        <div class="boite"><input id="ech-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="ech-duree">Durée</label>
+        <div class="boite"><input id="ech-duree" class="duree" inputmode="numeric" value="24"><span class="unite">mois</span></div>
+        <div class="aide" data-pour="ech-duree"></div></div>
+    </div>
+    <div class="champ"><label for="ech-mode">Mode de remboursement</label>
+      <div class="boite"><select id="ech-mode">
+        <option value="constant">Échéances constantes</option>
+        <option value="amort">Amortissement constant</option>
+        <option value="simple">Intérêt simple (sur capital initial)</option>
+        <option value="infine">In fine</option>
+      </select><span class="unite">▾</span></div></div>
+  </div>
+  <div class="resultat">
+    <svg class="vague" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38V30C110 30 210 6 310 6c38 0 68 5 90 13v19z"/></svg>
+    <div class="libelle" id="ech-libelle">Mensualité</div>
+    <div class="chiffre" id="ech-chiffre">—</div>
+    <div class="lignes" id="ech-lignes"></div>
+    <div class="erreur" id="ech-erreur"></div>
+  </div>
+  <button class="bouton-tableau" id="ech-bouton" aria-expanded="false" aria-controls="ech-tableau" onclick="basculerTableau()">
+    Voir le tableau d'amortissement
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+  <div class="tableau" id="ech-tableau">
+    <div class="defile"><table>
+      <thead><tr><th>Mois</th><th>Échéance</th><th>Intérêts</th><th>Capital</th><th>Restant dû</th></tr></thead>
+      <tbody id="ech-lignes-tableau"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- ================= CAPACITÉ D'EMPRUNT ================= -->
+<section class="ecran" id="ecran-capacite" data-calc="calcCapacite">
+  <div class="outil-titre"><h1>Capacité d'emprunt</h1><p>Combien emprunter pour une mensualité donnée.</p></div>
+  <div class="saisie">
+    <div class="champ"><label for="cap-echeance">Mensualité souhaitée</label>
+      <div class="boite"><input id="cap-echeance" class="montant" inputmode="numeric" value="500 000"><span class="unite">Ar</span></div></div>
+    <div class="duo">
+      <div class="champ"><label for="cap-taux">Taux annuel</label>
+        <div class="boite"><input id="cap-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="cap-duree">Durée</label>
+        <div class="boite"><input id="cap-duree" class="duree" inputmode="numeric" value="24"><span class="unite">mois</span></div>
+        <div class="aide" data-pour="cap-duree"></div></div>
+    </div>
+    <div class="champ"><label for="cap-mode">Mode de remboursement</label>
+      <div class="boite"><select id="cap-mode">
+        <option value="constant">Échéances constantes</option>
+        <option value="amort">Amortissement constant (1re échéance)</option>
+        <option value="simple">Intérêt simple (sur capital initial)</option>
+      </select><span class="unite">▾</span></div></div>
+  </div>
+  <div class="resultat">
+    <svg class="vague" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38V30C110 30 210 6 310 6c38 0 68 5 90 13v19z"/></svg>
+    <div class="libelle">Capital empruntable</div>
+    <div class="chiffre" id="cap-chiffre">—</div>
+    <div class="lignes" id="cap-lignes"></div>
+    <div class="erreur" id="cap-erreur"></div>
+  </div>
+</section>
+
+<!-- ================= QUOTITÉ CESSIBLE ================= -->
+<section class="ecran" id="ecran-quotite" data-calc="calcQuotite">
+  <div class="outil-titre"><h1>Quotité cessible</h1><p>Le prêt maximum qu'un salaire peut supporter.</p></div>
+  <div class="saisie">
+    <div class="champ"><label for="quo-salaire">Salaire net mensuel</label>
+      <div class="boite"><input id="quo-salaire" class="montant" inputmode="numeric" value="1 500 000"><span class="unite">Ar</span></div></div>
+    <div class="duo">
+      <div class="champ"><label for="quo-endet">Taux d'endettement max.</label>
+        <div class="boite"><input id="quo-endet" class="taux" inputmode="decimal" value="33"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="quo-encours">Échéances en cours</label>
+        <div class="boite"><input id="quo-encours" class="montant" inputmode="numeric" value="0"><span class="unite">Ar</span></div>
+        <div class="aide">Autres crédits du client, par mois</div></div>
+    </div>
+    <div class="duo">
+      <div class="champ"><label for="quo-taux">Taux annuel</label>
+        <div class="boite"><input id="quo-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="quo-duree">Durée</label>
+        <div class="boite"><input id="quo-duree" class="duree" inputmode="numeric" value="36"><span class="unite">mois</span></div>
+        <div class="aide" data-pour="quo-duree"></div></div>
+    </div>
+    <div class="champ"><label for="quo-mode">Mode de remboursement</label>
+      <div class="boite"><select id="quo-mode">
+        <option value="constant">Échéances constantes</option>
+        <option value="amort">Amortissement constant (1re échéance)</option>
+        <option value="simple">Intérêt simple (sur capital initial)</option>
+      </select><span class="unite">▾</span></div></div>
+  </div>
+  <div class="resultat">
+    <svg class="vague" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38V30C110 30 210 6 310 6c38 0 68 5 90 13v19z"/></svg>
+    <div class="libelle">Prêt maximum</div>
+    <div class="chiffre" id="quo-chiffre">—</div>
+    <div class="lignes" id="quo-lignes"></div>
+    <div class="erreur" id="quo-erreur"></div>
+  </div>
+</section>
+
+<!-- ================= SALAIRE REQUIS ================= -->
+<section class="ecran" id="ecran-salaire" data-calc="calcSalaire">
+  <div class="outil-titre"><h1>Salaire requis</h1><p>Le salaire minimum pour obtenir un crédit.</p></div>
+  <div class="saisie">
+    <div class="champ"><label for="sal-capital">Montant du crédit</label>
+      <div class="boite"><input id="sal-capital" class="montant" inputmode="numeric" value="10 000 000"><span class="unite">Ar</span></div></div>
+    <div class="duo">
+      <div class="champ"><label for="sal-taux">Taux annuel</label>
+        <div class="boite"><input id="sal-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="sal-duree">Durée</label>
+        <div class="boite"><input id="sal-duree" class="duree" inputmode="numeric" value="24"><span class="unite">mois</span></div>
+        <div class="aide" data-pour="sal-duree"></div></div>
+    </div>
+    <div class="champ"><label for="sal-quotite">Quotité cessible</label>
+      <div class="boite"><input id="sal-quotite" class="taux" inputmode="decimal" value="33"><span class="unite">% du salaire</span></div></div>
+    <div class="champ"><label for="sal-mode">Mode de remboursement</label>
+      <div class="boite"><select id="sal-mode">
+        <option value="constant">Échéances constantes</option>
+        <option value="amort">Amortissement constant (1re échéance)</option>
+        <option value="simple">Intérêt simple (sur capital initial)</option>
+      </select><span class="unite">▾</span></div></div>
+  </div>
+  <div class="resultat">
+    <svg class="vague" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38V30C110 30 210 6 310 6c38 0 68 5 90 13v19z"/></svg>
+    <div class="libelle">Salaire net minimum</div>
+    <div class="chiffre" id="sal-chiffre">—</div>
+    <div class="lignes" id="sal-lignes"></div>
+    <div class="erreur" id="sal-erreur"></div>
+  </div>
+</section>
+
+<!-- ================= INTÉRÊTS CAPITALISÉS ================= -->
+<section class="ecran" id="ecran-capitalisation" data-calc="calcCapitalisation">
+  <div class="outil-titre"><h1>Intérêts capitalisés</h1><p>Ce que devient un placement avec les intérêts réinvestis.</p></div>
+  <div class="saisie">
+    <div class="champ"><label for="pla-capital">Montant placé</label>
+      <div class="boite"><input id="pla-capital" class="montant" inputmode="numeric" value="1 000 000"><span class="unite">Ar</span></div></div>
+    <div class="duo">
+      <div class="champ"><label for="pla-taux">Taux annuel</label>
+        <div class="boite"><input id="pla-taux" class="taux" inputmode="decimal" value="8"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="pla-annees">Durée</label>
+        <div class="boite"><input id="pla-annees" class="taux" inputmode="decimal" value="5"><span class="unite">ans</span></div></div>
+    </div>
+    <div class="champ"><label for="pla-frequence">Capitalisation</label>
+      <div class="boite"><select id="pla-frequence">
+        <option value="1">Annuelle</option>
+        <option value="2">Semestrielle</option>
+        <option value="4">Trimestrielle</option>
+        <option value="12" selected>Mensuelle</option>
+        <option value="365">Quotidienne</option>
+      </select><span class="unite">▾</span></div></div>
+  </div>
+  <div class="resultat">
+    <svg class="vague" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38V30C110 30 210 6 310 6c38 0 68 5 90 13v19z"/></svg>
+    <div class="libelle">Valeur finale</div>
+    <div class="chiffre" id="pla-chiffre">—</div>
+    <div class="lignes" id="pla-lignes"></div>
+    <div class="erreur" id="pla-erreur"></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ============ Outils de saisie et d'affichage ============ */
+const $ = id => document.getElementById(id);
+const fmt = x => Math.round(x).toLocaleString("fr-FR").replace(/ | /g, " ");
+const ar = x => fmt(x) + " Ar";
+// Lit un nombre saisi, en acceptant les espaces et la virgule décimale
+function lire(id) {
+  const t = $(id).value.replace(/[\s  ]/g, "").replace(",", ".");
+  return t === "" ? NaN : Number(t);
+}
+// Met les espaces des milliers pendant la saisie des montants
+function formaterMontant(input) {
+  const chiffres = input.value.replace(/\D/g, "");
+  input.value = chiffres ? Number(chiffres).toLocaleString("fr-FR").replace(/ | /g, " ") : "";
+}
+function dureeEnClair(mois) {
+  if (!(mois > 0)) return "";
+  const a = Math.floor(mois / 12), m = mois % 12;
+  const pa = a ? a + (a > 1 ? " ans" : " an") : "", pm = m ? m + " mois" : "";
+  return "soit " + [pa, pm].filter(Boolean).join(" et ");
+}
+function afficher(prefixe, chiffre, lignes, erreur) {
+  const c = $(prefixe + "-chiffre"), e = $(prefixe + "-erreur");
+  if (erreur) {
+    c.innerHTML = "—"; c.classList.add("vide");
+    $(prefixe + "-lignes").innerHTML = "";
+    e.textContent = erreur; e.classList.add("visible");
+    return;
+  }
+  e.classList.remove("visible");
+  c.classList.remove("vide");
+  c.innerHTML = fmt(chiffre) + "<small>Ar</small>";
+  $(prefixe + "-lignes").innerHTML = lignes.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("");
+}
+
+/* ============ Formules financières ============ */
+// r = taux mensuel, n = nombre de mois
+// Échéance (la 1re pour l'amortissement constant) à partir du capital
+function echeance(C, r, n, mode) {
+  if (mode === "constant") return r === 0 ? C / n : C * r / (1 - Math.pow(1 + r, -n));
+  if (mode === "amort" || mode === "simple") return C / n + C * r;
+  return C * r; // in fine : intérêts seuls
+}
+// Capital à partir de l'échéance maximale
+function capital(E, r, n, mode) {
+  if (mode === "constant") return r === 0 ? E * n : E * (1 - Math.pow(1 + r, -n)) / r;
+  return E / (1 / n + r); // amortissement constant (1re échéance) ou intérêt simple
+}
+// Intérêts totaux sur la durée
+function interetsTotaux(C, r, n, mode) {
+  if (mode === "constant") return echeance(C, r, n, mode) * n - C;
+  if (mode === "amort") return C * r * (n + 1) / 2;
+  return C * r * n; // intérêt simple et in fine
+}
+function verifier(conds) {
+  for (const [ok, msg] of conds) if (!ok) return msg;
+  return null;
+}
+
+/* ============ 1. Échéancier ============ */
+function calcEcheancier() {
+  const C = lire("ech-capital"), t = lire("ech-taux"), n = Math.round(lire("ech-duree")), mode = $("ech-mode").value;
+  const err = verifier([[C > 0, "Indiquez le montant emprunté."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [n > 0, "Indiquez une durée d'au moins 1 mois."]]);
+  if (err) { afficher("ech", 0, [], err); $("ech-lignes-tableau").innerHTML = ""; return; }
+  const r = t / 1200, I = interetsTotaux(C, r, n, mode), E = echeance(C, r, n, mode);
+  const libelles = { constant: "Mensualité", amort: "Première mensualité", simple: "Mensualité", infine: "Mensualité (intérêts seuls)" };
+  $("ech-libelle").textContent = libelles[mode];
+  const lignes = [];
+  if (mode === "amort") lignes.push(["Dernière mensualité", ar(C / n + (C / n) * r)]);
+  if (mode === "infine") lignes.push(["Dernière mensualité", ar(C + C * r)]);
+  lignes.push(["Total des intérêts", ar(I)], ["Coût total du crédit", ar(C + I)]);
+  afficher("ech", E, lignes);
+
+  // Tableau d'amortissement
+  let restant = C, html = "";
+  for (let i = 1; i <= n; i++) {
+    let int, cap;
+    if (mode === "constant") { int = restant * r; cap = E - int; }
+    else if (mode === "amort") { int = restant * r; cap = C / n; }
+    else if (mode === "simple") { int = C * r; cap = C / n; }
+    else { int = C * r; cap = i === n ? C : 0; }
+    restant = Math.max(restant - cap, 0);
+    html += `<tr><td>${i}</td><td>${fmt(int + cap)}</td><td>${fmt(int)}</td><td>${fmt(cap)}</td><td>${fmt(restant)}</td></tr>`;
+  }
+  $("ech-lignes-tableau").innerHTML = html;
+}
+function basculerTableau() {
+  const b = $("ech-bouton"), ouvert = b.getAttribute("aria-expanded") !== "true";
+  b.setAttribute("aria-expanded", ouvert);
+  b.firstChild.textContent = ouvert ? "Masquer le tableau d'amortissement " : "Voir le tableau d'amortissement ";
+  $("ech-tableau").classList.toggle("ouvert", ouvert);
+}
+
+/* ============ 2. Capacité d'emprunt ============ */
+function calcCapacite() {
+  const E = lire("cap-echeance"), t = lire("cap-taux"), n = Math.round(lire("cap-duree")), mode = $("cap-mode").value;
+  const err = verifier([[E > 0, "Indiquez la mensualité souhaitée."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [n > 0, "Indiquez une durée d'au moins 1 mois."]]);
+  if (err) return afficher("cap", 0, [], err);
+  const r = t / 1200, C = capital(E, r, n, mode), I = interetsTotaux(C, r, n, mode);
+  afficher("cap", C, [["Total des intérêts", ar(I)], ["Total remboursé", ar(C + I)]]);
+}
+
+/* ============ 3. Quotité cessible ============ */
+function calcQuotite() {
+  const S = lire("quo-salaire"), d = lire("quo-endet"), enc = lire("quo-encours") || 0,
+        t = lire("quo-taux"), n = Math.round(lire("quo-duree")), mode = $("quo-mode").value;
+  const err = verifier([[S > 0, "Indiquez le salaire net mensuel."], [d > 0 && d <= 100, "Le taux d'endettement doit être compris entre 0 et 100 %."],
+                        [t >= 0, "Indiquez un taux de 0 % ou plus."], [n > 0, "Indiquez une durée d'au moins 1 mois."]]);
+  if (err) return afficher("quo", 0, [], err);
+  const quotite = S * d / 100, dispo = quotite - enc;
+  if (dispo <= 0) return afficher("quo", 0, [], `Les échéances en cours (${ar(enc)}) dépassent déjà la quotité cessible de ${ar(quotite)} : aucun nouveau prêt possible.`);
+  const r = t / 1200, C = capital(dispo, r, n, mode), I = interetsTotaux(C, r, n, mode);
+  const lignes = [["Quotité cessible", ar(quotite)]];
+  if (enc > 0) lignes.push(["Disponible après crédits en cours", ar(dispo)]);
+  lignes.push(["Total des intérêts", ar(I)], ["Total remboursé", ar(C + I)]);
+  afficher("quo", C, lignes);
+}
+
+/* ============ 4. Salaire requis ============ */
+function calcSalaire() {
+  const C = lire("sal-capital"), t = lire("sal-taux"), n = Math.round(lire("sal-duree")), q = lire("sal-quotite"), mode = $("sal-mode").value;
+  const err = verifier([[C > 0, "Indiquez le montant du crédit."], [t >= 0, "Indiquez un taux de 0 % ou plus."],
+                        [n > 0, "Indiquez une durée d'au moins 1 mois."], [q > 0 && q <= 100, "La quotité doit être comprise entre 0 et 100 %."]]);
+  if (err) return afficher("sal", 0, [], err);
+  const E = echeance(C, t / 1200, n, mode), S = E / (q / 100);
+  afficher("sal", S, [[mode === "amort" ? "Première mensualité" : "Mensualité", ar(E)], ["Reste à vivre", ar(S - E)]]);
+}
+
+/* ============ 5. Intérêts capitalisés ============ */
+function calcCapitalisation() {
+  const P = lire("pla-capital"), t = lire("pla-taux"), a = lire("pla-annees"), k = Number($("pla-frequence").value);
+  const err = verifier([[P > 0, "Indiquez le montant placé."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [a > 0, "Indiquez une durée en années."]]);
+  if (err) return afficher("pla", 0, [], err);
+  const F = P * Math.pow(1 + t / 100 / k, k * a), taea = (Math.pow(1 + t / 100 / k, k) - 1) * 100;
+  afficher("pla", F, [["Intérêts gagnés", ar(F - P)], ["Taux effectif annuel", taea.toFixed(2).replace(".", ",") + " %"]]);
+}
+
+/* ============ Navigation et recalcul automatique ============ */
+function allerA(nom) {
+  if (nom) { location.hash = nom; return; }
+  history.replaceState(null, "", location.pathname);
+  afficherEcran();
+}
+function afficherEcran() {
+  const nom = location.hash.slice(1);
+  const cible = nom && $("ecran-" + nom) ? $("ecran-" + nom) : $("ecran-accueil");
+  document.querySelectorAll(".ecran").forEach(s => s.classList.toggle("actif", s === cible));
+  document.body.classList.toggle("outil", cible.id !== "ecran-accueil");
+  if (cible.dataset.calc) window[cible.dataset.calc]();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", afficherEcran);
+
+document.querySelectorAll(".ecran[data-calc]").forEach(ecran => {
+  const recalc = () => window[ecran.dataset.calc]();
+  ecran.querySelectorAll("input, select").forEach(el => {
+    el.addEventListener(el.tagName === "SELECT" ? "change" : "input", () => {
+      if (el.classList.contains("montant")) formaterMontant(el);
+      if (el.classList.contains("duree")) majAide(el);
+      recalc();
+    });
+    if (el.tagName === "INPUT") el.addEventListener("focus", () => el.select());
+  });
+});
+function majAide(el) {
+  const aide = document.querySelector(`.aide[data-pour="${el.id}"]`);
+  if (aide) aide.textContent = dureeEnClair(Math.round(lire(el.id)));
+}
+document.querySelectorAll("input.duree").forEach(majAide);
+afficherEcran();
+</script>
 </body>
 </html>

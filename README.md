@@ -8,26 +8,16 @@ Calculatrice web pour le calcul d’échéanciers de prêts, d’intérêts capi
 
 ## 🎯 Fonctionnalités
 
-### 📊 Échéancier de Prêt
+**Crédit**
+- **Échéancier** : mensualité, coût total et tableau d'amortissement, en 4 modes (échéances constantes, amortissement constant, intérêt simple, in fine)
+- **Capacité d'emprunt** : capital empruntable pour une mensualité donnée
+- **Quotité cessible** : prêt maximum selon le salaire, le taux d'endettement et les crédits déjà en cours
+- **Salaire requis** : salaire net minimum pour obtenir un crédit donné
 
-- Calcul des **échéances constantes** (système bancaire malgache standard)
-- Amortissement constant, intérêt simple et in-fine
-- Tableau détaillé avec mois, intérêts, capital et solde restant
-- Export visuel du calendrier de remboursement
+**Placement**
+- **Intérêts capitalisés** : valeur finale et taux effectif annuel, 5 fréquences de capitalisation
 
-### 💹 Intérêts Capitalisés
-
-- Calcul des intérêts composés sur avances et placements
-- Fréquence de capitalisation : annuelle, semestrielle, trimestrielle, mensuelle, quotidienne
-- Calcul du taux effectif annuel (TAEA)
-
-### 💼 Calcul Inverse
-
-- Estimation du **salaire minimum requis** connaissant :
-  - Montant du crédit souhaité
-  - Taux et durée
-  - Quotité cessible (% du salaire alloué au remboursement)
-- Calcul automatique du salaire net disponible
+Les résultats se recalculent pendant la saisie ; les montants s'affichent avec les espaces des milliers.
 
 ## 🚀 Accès Rapide
 
@@ -126,6 +116,12 @@ Pour toute question ou suggestion d’amélioration, contactez l’équipe SOLID
 MIT License - Libre d’utilisation et de modification
 
 ## 🔄 Historique des Versions
+
+### v2.0 (10 décembre 2026)
+
+- Application réunie en une seule page avec menu d'accueil, aux couleurs et au logo SOLIDIS
+- Ajout de la capacité d'emprunt et de la quotité cessible (avec crédits en cours)
+- Calcul automatique pendant la saisie
 
 ### v1.0 (27 Mai 2026)
 
