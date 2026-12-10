@@ -16,7 +16,7 @@ Calculatrice web pour le calcul d’échéanciers de prêts, d’intérêts capi
 
 **Court terme**
 - **Avances ou placements** (maturité en mois) :
-  - *Avance* : intérêts simples payés avec le capital à l'échéance, montant à rembourser et taux effectif annuel équivalent
+  - *Avance* : intérêts simples payés avec le capital à l'échéance, montant à rembourser
   - *Placement* : intérêts capitalisés (5 fréquences), valeur finale et taux effectif annuel
 
 Les résultats se recalculent pendant la saisie ; les montants s'affichent avec les espaces des milliers.
