@@ -353,7 +353,7 @@
 <section class="ecran" id="ecran-capitalisation" data-calc="calcCapitalisation">
   <div class="outil-titre"><h1>Avances ou placements</h1><p>Ce que rapporte une avance ou un placement quand les intérêts sont capitalisés.</p></div>
   <div class="saisie">
-    <div class="champ"><label for="pla-capital">Montant placé</label>
+    <div class="champ"><label for="pla-capital">Montant de l'avance ou du placement</label>
       <div class="boite"><input id="pla-capital" class="montant" inputmode="numeric" value="1 000 000"><span class="unite">Ar</span></div></div>
     <div class="duo">
       <div class="champ"><label for="pla-taux">Taux annuel</label>
@@ -398,7 +398,7 @@ function formaterMontant(input) {
   input.value = chiffres ? Number(chiffres).toLocaleString("fr-FR").replace(/ | /g, " ") : "";
 }
 function dureeEnClair(mois) {
-  if (!(mois > 0)) return "";
+  if (!(mois >= 12)) return ""; // inutile en dessous d'un an
   const a = Math.floor(mois / 12), m = mois % 12;
   const pa = a ? a + (a > 1 ? " ans" : " an") : "", pm = m ? m + " mois" : "";
   return "soit " + [pa, pm].filter(Boolean).join(" et ");
@@ -513,7 +513,7 @@ function calcSalaire() {
 /* ============ 5. Intérêts capitalisés ============ */
 function calcCapitalisation() {
   const P = lire("pla-capital"), t = lire("pla-taux"), m = Math.round(lire("pla-duree")), k = Number($("pla-frequence").value);
-  const err = verifier([[P > 0, "Indiquez le montant placé."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [m > 0, "Indiquez une maturité d'au moins 1 mois."]]);
+  const err = verifier([[P > 0, "Indiquez le montant."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [m > 0, "Indiquez une maturité d'au moins 1 mois."]]);
   const a = m / 12; // maturité convertie en années
   if (err) return afficher("pla", 0, [], err);
   const F = P * Math.pow(1 + t / 100 / k, k * a), taea = (Math.pow(1 + t / 100 / k, k) - 1) * 100;
