@@ -117,6 +117,12 @@
   }
   .boite select { font-size: 16px; appearance: none; -webkit-appearance: none; cursor: pointer; }
   .boite .unite { padding-right: 14px; color: var(--ardoise); font-weight: 600; font-size: 15px; white-space: nowrap; }
+  .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--brume); border-radius: 12px; padding: 4px; margin-top: 12px; }
+  .choix input { position: absolute; opacity: 0; pointer-events: none; }
+  .choix label { text-align: center; padding: 11px 8px; border-radius: 9px; font-weight: 700; font-size: 15px; color: var(--ardoise); cursor: pointer; margin: 0; }
+  .choix input:checked + label { background: var(--blanc); color: var(--petrole); box-shadow: 0 1px 3px rgba(18,49,61,.12); }
+  .choix input:focus-visible + label { outline: 3px solid var(--lagon); outline-offset: 1px; }
+  .cache { display: none; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
   /* Le bandeau de résultat : bord supérieur en vague, comme le logo */
@@ -204,7 +210,7 @@
     <div class="liste">
       <button onclick="allerA('capitalisation')">
         <span class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
-        <span class="texte"><b>Avances ou placements</b><span>Intérêts capitalisés sur une maturité en mois</span></span>
+        <span class="texte"><b>Avances ou placements</b><span>Intérêts à l'échéance ou capitalisés, en mois</span></span>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
@@ -351,9 +357,13 @@
 
 <!-- ================= INTÉRÊTS CAPITALISÉS ================= -->
 <section class="ecran" id="ecran-capitalisation" data-calc="calcCapitalisation">
-  <div class="outil-titre"><h1>Avances ou placements</h1><p>Ce que rapporte une avance ou un placement quand les intérêts sont capitalisés.</p></div>
+  <div class="outil-titre"><h1>Avances ou placements</h1><p id="pla-intro">Intérêts simples, payés avec le capital à l'échéance.</p></div>
   <div class="saisie">
-    <div class="champ"><label for="pla-capital">Montant de l'avance ou du placement</label>
+    <div class="choix" role="radiogroup" aria-label="Type d'opération">
+      <input type="radio" name="pla-type" id="pla-type-avance" value="avance" checked><label for="pla-type-avance">Avance</label>
+      <input type="radio" name="pla-type" id="pla-type-placement" value="placement"><label for="pla-type-placement">Placement</label>
+    </div>
+    <div class="champ"><label for="pla-capital" id="pla-label-montant">Montant de l'avance</label>
       <div class="boite"><input id="pla-capital" class="montant" inputmode="numeric" value="1 000 000"><span class="unite">Ar</span></div></div>
     <div class="duo">
       <div class="champ"><label for="pla-taux">Taux annuel</label>
@@ -362,7 +372,7 @@
         <div class="boite"><input id="pla-duree" class="duree" inputmode="numeric" value="6"><span class="unite">mois</span></div>
         <div class="aide" data-pour="pla-duree"></div></div>
     </div>
-    <div class="champ"><label for="pla-frequence">Capitalisation</label>
+    <div class="champ cache" id="pla-champ-frequence"><label for="pla-frequence">Capitalisation</label>
       <div class="boite"><select id="pla-frequence">
         <option value="1">Annuelle</option>
         <option value="2">Semestrielle</option>
@@ -373,7 +383,7 @@
   </div>
   <div class="resultat">
     <svg class="vague" viewBox="0 0 400 38" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38V30C110 30 210 6 310 6c38 0 68 5 90 13v19z"/></svg>
-    <div class="libelle">Valeur finale</div>
+    <div class="libelle" id="pla-libelle">À rembourser à l'échéance</div>
     <div class="chiffre" id="pla-chiffre">—</div>
     <div class="lignes" id="pla-lignes"></div>
     <div class="erreur" id="pla-erreur"></div>
@@ -512,12 +522,28 @@ function calcSalaire() {
 
 /* ============ 5. Intérêts capitalisés ============ */
 function calcCapitalisation() {
-  const P = lire("pla-capital"), t = lire("pla-taux"), m = Math.round(lire("pla-duree")), k = Number($("pla-frequence").value);
+  const avance = document.querySelector('input[name="pla-type"]:checked').value === "avance";
+  // Adapter l'écran au type d'opération
+  $("pla-intro").textContent = avance ? "Intérêts simples, payés avec le capital à l'échéance." : "Intérêts capitalisés, réinvestis à chaque période.";
+  $("pla-label-montant").textContent = avance ? "Montant de l'avance" : "Montant placé";
+  $("pla-libelle").textContent = avance ? "À rembourser à l'échéance" : "Valeur finale";
+  $("pla-champ-frequence").classList.toggle("cache", avance);
+
+  const P = lire("pla-capital"), t = lire("pla-taux"), m = Math.round(lire("pla-duree"));
   const err = verifier([[P > 0, "Indiquez le montant."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [m > 0, "Indiquez une maturité d'au moins 1 mois."]]);
-  const a = m / 12; // maturité convertie en années
   if (err) return afficher("pla", 0, [], err);
-  const F = P * Math.pow(1 + t / 100 / k, k * a), taea = (Math.pow(1 + t / 100 / k, k) - 1) * 100;
-  afficher("pla", F, [["Intérêts gagnés", ar(F - P)], ["Taux effectif annuel", taea.toFixed(2).replace(".", ",") + " %"]]);
+  const pct = x => x.toFixed(2).replace(".", ",") + " %";
+
+  if (avance) {
+    // Intérêts simples : capital x taux annuel x mois / 12, payés in fine
+    const I = P * t / 100 * m / 12;
+    const tea = (Math.pow(1 + I / P, 12 / m) - 1) * 100; // taux annuel composé équivalent
+    return afficher("pla", P + I, [["Intérêts à l'échéance", ar(I)], ["Capital", ar(P)], ["Taux effectif annuel équivalent", pct(tea)]]);
+  }
+  // Placement : intérêts composés selon la fréquence choisie
+  const k = Number($("pla-frequence").value);
+  const F = P * Math.pow(1 + t / 100 / k, k * m / 12), taea = (Math.pow(1 + t / 100 / k, k) - 1) * 100;
+  afficher("pla", F, [["Intérêts gagnés", ar(F - P)], ["Taux effectif annuel", pct(taea)]]);
 }
 
 /* ============ Navigation et recalcul automatique ============ */

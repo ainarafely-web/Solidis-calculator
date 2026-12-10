@@ -15,7 +15,9 @@ Calculatrice web pour le calcul d’échéanciers de prêts, d’intérêts capi
 - **Salaire requis** : salaire net minimum pour obtenir un crédit donné
 
 **Court terme**
-- **Avances ou placements** : intérêts capitalisés sur une maturité en mois, valeur finale et taux effectif annuel, 5 fréquences de capitalisation
+- **Avances ou placements** (maturité en mois) :
+  - *Avance* : intérêts simples payés avec le capital à l'échéance, montant à rembourser et taux effectif annuel équivalent
+  - *Placement* : intérêts capitalisés (5 fréquences), valeur finale et taux effectif annuel
 
 Les résultats se recalculent pendant la saisie ; les montants s'affichent avec les espaces des milliers.
 
