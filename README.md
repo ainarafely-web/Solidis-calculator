@@ -14,8 +14,8 @@ Calculatrice web pour le calcul d’échéanciers de prêts, d’intérêts capi
 - **Quotité cessible** : prêt maximum selon le salaire, le taux d'endettement et les crédits déjà en cours
 - **Salaire requis** : salaire net minimum pour obtenir un crédit donné
 
-**Placement**
-- **Intérêts capitalisés** : valeur finale et taux effectif annuel, 5 fréquences de capitalisation
+**Court terme**
+- **Avances ou placements** : intérêts capitalisés sur une maturité en mois, valeur finale et taux effectif annuel, 5 fréquences de capitalisation
 
 Les résultats se recalculent pendant la saisie ; les montants s'affichent avec les espaces des milliers.
 

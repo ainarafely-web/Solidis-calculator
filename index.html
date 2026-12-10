@@ -200,11 +200,11 @@
   </div>
 
   <div class="groupe">
-    <h2>Placement</h2>
+    <h2>Court terme</h2>
     <div class="liste">
       <button onclick="allerA('capitalisation')">
         <span class="pastille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg></span>
-        <span class="texte"><b>Intérêts capitalisés</b><span>Valeur finale d'un placement et taux effectif</span></span>
+        <span class="texte"><b>Avances ou placements</b><span>Intérêts capitalisés sur une maturité en mois</span></span>
         <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
       </button>
     </div>
@@ -351,15 +351,16 @@
 
 <!-- ================= INTÉRÊTS CAPITALISÉS ================= -->
 <section class="ecran" id="ecran-capitalisation" data-calc="calcCapitalisation">
-  <div class="outil-titre"><h1>Intérêts capitalisés</h1><p>Ce que devient un placement avec les intérêts réinvestis.</p></div>
+  <div class="outil-titre"><h1>Avances ou placements</h1><p>Ce que rapporte une avance ou un placement quand les intérêts sont capitalisés.</p></div>
   <div class="saisie">
     <div class="champ"><label for="pla-capital">Montant placé</label>
       <div class="boite"><input id="pla-capital" class="montant" inputmode="numeric" value="1 000 000"><span class="unite">Ar</span></div></div>
     <div class="duo">
       <div class="champ"><label for="pla-taux">Taux annuel</label>
         <div class="boite"><input id="pla-taux" class="taux" inputmode="decimal" value="8"><span class="unite">%</span></div></div>
-      <div class="champ"><label for="pla-annees">Durée</label>
-        <div class="boite"><input id="pla-annees" class="taux" inputmode="decimal" value="5"><span class="unite">ans</span></div></div>
+      <div class="champ"><label for="pla-duree">Maturité</label>
+        <div class="boite"><input id="pla-duree" class="duree" inputmode="numeric" value="6"><span class="unite">mois</span></div>
+        <div class="aide" data-pour="pla-duree"></div></div>
     </div>
     <div class="champ"><label for="pla-frequence">Capitalisation</label>
       <div class="boite"><select id="pla-frequence">
@@ -511,8 +512,9 @@ function calcSalaire() {
 
 /* ============ 5. Intérêts capitalisés ============ */
 function calcCapitalisation() {
-  const P = lire("pla-capital"), t = lire("pla-taux"), a = lire("pla-annees"), k = Number($("pla-frequence").value);
-  const err = verifier([[P > 0, "Indiquez le montant placé."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [a > 0, "Indiquez une durée en années."]]);
+  const P = lire("pla-capital"), t = lire("pla-taux"), m = Math.round(lire("pla-duree")), k = Number($("pla-frequence").value);
+  const err = verifier([[P > 0, "Indiquez le montant placé."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [m > 0, "Indiquez une maturité d'au moins 1 mois."]]);
+  const a = m / 12; // maturité convertie en années
   if (err) return afficher("pla", 0, [], err);
   const F = P * Math.pow(1 + t / 100 / k, k * a), taea = (Math.pow(1 + t / 100 / k, k) - 1) * 100;
   afficher("pla", F, [["Intérêts gagnés", ar(F - P)], ["Taux effectif annuel", taea.toFixed(2).replace(".", ",") + " %"]]);
