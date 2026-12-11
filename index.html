@@ -363,7 +363,7 @@
 
 <!-- ================= INTÉRÊTS CAPITALISÉS ================= -->
 <section class="ecran" id="ecran-capitalisation" data-calc="calcCapitalisation">
-  <div class="outil-titre"><h1>Avances ou placements</h1><p id="pla-intro">Intérêts simples, payés avec le capital à l'échéance.</p></div>
+  <div class="outil-titre"><h1>Avances ou placements</h1><p id="pla-intro"></p></div>
   <div class="saisie">
     <div class="choix" role="radiogroup" aria-label="Type d'opération">
       <input type="radio" name="pla-type" id="pla-type-avance" value="avance" checked><label for="pla-type-avance">Avance</label>
@@ -379,6 +379,11 @@
         <div class="boite"><input id="pla-duree" class="duree" inputmode="numeric" value="6"><span class="unite">mois</span></div>
         <div class="aide" data-pour="pla-duree"></div></div>
     </div>
+    <div class="champ" id="pla-champ-calcul"><label for="pla-calcul">Calcul des intérêts</label>
+      <div class="boite"><select id="pla-calcul">
+        <option value="capitalise">Capitalisés : X(1+i)ⁿ</option>
+        <option value="simple">Simples : X × i × n</option>
+      </select><span class="unite">▾</span></div></div>
     <div class="champ cache" id="pla-champ-frequence"><label for="pla-frequence">Capitalisation</label>
       <div class="boite"><select id="pla-frequence">
         <option value="1">Annuelle</option>
@@ -557,7 +562,11 @@ function calcSalaire() {
 function calcCapitalisation() {
   const avance = document.querySelector('input[name="pla-type"]:checked').value === "avance";
   // Adapter l'écran au type d'opération
-  $("pla-intro").textContent = avance ? "Intérêts simples, payés avec le capital à l'échéance." : "Intérêts capitalisés, réinvestis à chaque période.";
+  const simple = avance && $("pla-calcul").value === "simple";
+  $("pla-intro").textContent = !avance ? "Intérêts capitalisés, réinvestis à chaque période."
+    : simple ? "Intérêts simples, remboursés avec le capital à l'échéance."
+    : "Intérêts capitalisés chaque mois, remboursés avec le capital à l'échéance.";
+  $("pla-champ-calcul").classList.toggle("cache", !avance);
   $("pla-label-montant").textContent = avance ? "Montant de l'avance" : "Montant placé";
   $("pla-libelle").textContent = avance ? "À rembourser à l'échéance" : "Valeur finale";
   $("pla-champ-frequence").classList.toggle("cache", avance);
@@ -568,9 +577,15 @@ function calcCapitalisation() {
   const pct = x => x.toFixed(2).replace(".", ",") + " %";
 
   if (avance) {
-    // Intérêts simples : capital x taux annuel x mois / 12, payés in fine
-    const I = P * t / 100 * m / 12;
-    return afficher("pla", P + I, [["Intérêts à l'échéance", ar(I)], ["Capital", ar(P)]]);
+    const i = t / 100 / 12; // taux mensuel proportionnel
+    if (simple) {
+      // Intérêts simples : X x i x n, remboursés in fine
+      const I = P * i * m;
+      return afficher("pla", P + I, [["Intérêts à l'échéance", ar(I)], ["Capital", ar(P)]]);
+    }
+    // Intérêts capitalisés chaque mois : X x (1 + i)^n
+    const F = P * Math.pow(1 + i, m), tea = (Math.pow(1 + i, 12) - 1) * 100;
+    return afficher("pla", F, [["Intérêts à l'échéance", ar(F - P)], ["Capital", ar(P)], ["Coût annuel réel (taux effectif)", pct(tea)]]);
   }
   // Placement : intérêts composés selon la fréquence choisie
   const k = Number($("pla-frequence").value);
