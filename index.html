@@ -123,6 +123,8 @@
   .choix input:checked + label { background: var(--blanc); color: var(--petrole); box-shadow: 0 1px 3px rgba(18,49,61,.12); }
   .choix input:focus-visible + label { outline: 3px solid var(--lagon); outline-offset: 1px; }
   .cache { display: none; }
+  .boite select.periode { flex: none; width: auto; font-size: 13px; font-weight: 700; color: var(--petrole); padding: 7px 8px; margin-right: 6px;
+    background: var(--brume); border-radius: 8px; text-align: center; }
   .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
   /* Le bandeau de résultat : bord supérieur en vague, comme le logo */
@@ -176,7 +178,7 @@
 <section class="ecran actif" id="ecran-accueil">
   <div class="accueil-titre">
     <h1>Que voulez-vous calculer&nbsp;?</h1>
-    <p>Montants en ariary, taux annuels, durées en mois.</p>
+    <p>Montants en ariary, durées en mois. Taux par mois ou par an, au choix.</p>
   </div>
 
   <div class="groupe">
@@ -226,8 +228,9 @@
     <div class="champ"><label for="ech-capital">Montant emprunté</label>
       <div class="boite"><input id="ech-capital" class="montant" inputmode="numeric" value="10 000 000"><span class="unite">Ar</span></div></div>
     <div class="duo">
-      <div class="champ"><label for="ech-taux">Taux annuel</label>
-        <div class="boite"><input id="ech-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="ech-taux">Taux d'intérêt</label>
+        <div class="boite"><input id="ech-taux" class="taux-interet" inputmode="decimal" value="18" data-annuel="18"><select class="periode" data-pour="ech-taux" aria-label="Période du taux"><option value="an">%/an</option><option value="mois">%/mois</option></select></div>
+        <div class="aide" data-taux="ech-taux"></div></div>
       <div class="champ"><label for="ech-duree">Durée</label>
         <div class="boite"><input id="ech-duree" class="duree" inputmode="numeric" value="24"><span class="unite">mois</span></div>
         <div class="aide" data-pour="ech-duree"></div></div>
@@ -266,8 +269,9 @@
     <div class="champ"><label for="cap-echeance">Mensualité souhaitée</label>
       <div class="boite"><input id="cap-echeance" class="montant" inputmode="numeric" value="500 000"><span class="unite">Ar</span></div></div>
     <div class="duo">
-      <div class="champ"><label for="cap-taux">Taux annuel</label>
-        <div class="boite"><input id="cap-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="cap-taux">Taux d'intérêt</label>
+        <div class="boite"><input id="cap-taux" class="taux-interet" inputmode="decimal" value="18" data-annuel="18"><select class="periode" data-pour="cap-taux" aria-label="Période du taux"><option value="an">%/an</option><option value="mois">%/mois</option></select></div>
+        <div class="aide" data-taux="cap-taux"></div></div>
       <div class="champ"><label for="cap-duree">Durée</label>
         <div class="boite"><input id="cap-duree" class="duree" inputmode="numeric" value="24"><span class="unite">mois</span></div>
         <div class="aide" data-pour="cap-duree"></div></div>
@@ -302,8 +306,9 @@
         <div class="aide">Autres crédits du client, par mois</div></div>
     </div>
     <div class="duo">
-      <div class="champ"><label for="quo-taux">Taux annuel</label>
-        <div class="boite"><input id="quo-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="quo-taux">Taux d'intérêt</label>
+        <div class="boite"><input id="quo-taux" class="taux-interet" inputmode="decimal" value="18" data-annuel="18"><select class="periode" data-pour="quo-taux" aria-label="Période du taux"><option value="an">%/an</option><option value="mois">%/mois</option></select></div>
+        <div class="aide" data-taux="quo-taux"></div></div>
       <div class="champ"><label for="quo-duree">Durée</label>
         <div class="boite"><input id="quo-duree" class="duree" inputmode="numeric" value="36"><span class="unite">mois</span></div>
         <div class="aide" data-pour="quo-duree"></div></div>
@@ -331,8 +336,9 @@
     <div class="champ"><label for="sal-capital">Montant du crédit</label>
       <div class="boite"><input id="sal-capital" class="montant" inputmode="numeric" value="10 000 000"><span class="unite">Ar</span></div></div>
     <div class="duo">
-      <div class="champ"><label for="sal-taux">Taux annuel</label>
-        <div class="boite"><input id="sal-taux" class="taux" inputmode="decimal" value="18"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="sal-taux">Taux d'intérêt</label>
+        <div class="boite"><input id="sal-taux" class="taux-interet" inputmode="decimal" value="18" data-annuel="18"><select class="periode" data-pour="sal-taux" aria-label="Période du taux"><option value="an">%/an</option><option value="mois">%/mois</option></select></div>
+        <div class="aide" data-taux="sal-taux"></div></div>
       <div class="champ"><label for="sal-duree">Durée</label>
         <div class="boite"><input id="sal-duree" class="duree" inputmode="numeric" value="24"><span class="unite">mois</span></div>
         <div class="aide" data-pour="sal-duree"></div></div>
@@ -366,8 +372,9 @@
     <div class="champ"><label for="pla-capital" id="pla-label-montant">Montant de l'avance</label>
       <div class="boite"><input id="pla-capital" class="montant" inputmode="numeric" value="1 000 000"><span class="unite">Ar</span></div></div>
     <div class="duo">
-      <div class="champ"><label for="pla-taux">Taux annuel</label>
-        <div class="boite"><input id="pla-taux" class="taux" inputmode="decimal" value="8"><span class="unite">%</span></div></div>
+      <div class="champ"><label for="pla-taux">Taux d'intérêt</label>
+        <div class="boite"><input id="pla-taux" class="taux-interet" inputmode="decimal" value="8" data-annuel="8"><select class="periode" data-pour="pla-taux" aria-label="Période du taux"><option value="an">%/an</option><option value="mois">%/mois</option></select></div>
+        <div class="aide" data-taux="pla-taux"></div></div>
       <div class="champ"><label for="pla-duree">Maturité</label>
         <div class="boite"><input id="pla-duree" class="duree" inputmode="numeric" value="6"><span class="unite">mois</span></div>
         <div class="aide" data-pour="pla-duree"></div></div>
@@ -427,6 +434,32 @@ function afficher(prefixe, chiffre, lignes, erreur) {
   $(prefixe + "-lignes").innerHTML = lignes.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("");
 }
 
+/* ============ Taux annuel ou mensuel (taux proportionnel) ============ */
+// Taux mensuel = taux annuel / 12 ; taux annuel = taux mensuel x 12
+const nettoyer = x => String(Math.round(x * 10000) / 10000).replace(".", ",");
+const pctTexte = x => (Math.round(x * 100) / 100).toLocaleString("fr-FR", { maximumFractionDigits: 2 }) + " %";
+function periodeDe(id) { return document.querySelector(`select.periode[data-pour="${id}"]`).value; }
+function tauxAnnuel(id) {
+  const v = lire(id);
+  return periodeDe(id) === "mois" ? v * 12 : v;
+}
+function majAideTaux(id) {
+  const aide = document.querySelector(`.aide[data-taux="${id}"]`), v = lire(id);
+  if (!aide) return;
+  if (!(v >= 0)) { aide.textContent = ""; return; }
+  aide.textContent = periodeDe(id) === "mois" ? "soit " + pctTexte(v * 12) + " par an" : "soit " + pctTexte(v / 12) + " par mois";
+}
+// Changer la période convertit le taux affiché : le résultat ne bouge pas
+function changerPeriode(nouvelle) {
+  document.querySelectorAll("select.periode").forEach(sel => {
+    const id = sel.dataset.pour, ancienne = sel.dataset.actuelle || "an", v = lire(id);
+    if (ancienne !== nouvelle && v >= 0) $(id).value = nettoyer(ancienne === "an" ? v / 12 : v * 12);
+    sel.value = nouvelle; sel.dataset.actuelle = nouvelle;
+    majAideTaux(id);
+  });
+  try { localStorage.setItem("solidis-periode-taux", nouvelle); } catch (e) {}
+}
+
 /* ============ Formules financières ============ */
 // r = taux mensuel, n = nombre de mois
 // Échéance (la 1re pour l'amortissement constant) à partir du capital
@@ -453,7 +486,7 @@ function verifier(conds) {
 
 /* ============ 1. Échéancier ============ */
 function calcEcheancier() {
-  const C = lire("ech-capital"), t = lire("ech-taux"), n = Math.round(lire("ech-duree")), mode = $("ech-mode").value;
+  const C = lire("ech-capital"), t = tauxAnnuel("ech-taux"), n = Math.round(lire("ech-duree")), mode = $("ech-mode").value;
   const err = verifier([[C > 0, "Indiquez le montant emprunté."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [n > 0, "Indiquez une durée d'au moins 1 mois."]]);
   if (err) { afficher("ech", 0, [], err); $("ech-lignes-tableau").innerHTML = ""; return; }
   const r = t / 1200, I = interetsTotaux(C, r, n, mode), E = echeance(C, r, n, mode);
@@ -487,7 +520,7 @@ function basculerTableau() {
 
 /* ============ 2. Capacité d'emprunt ============ */
 function calcCapacite() {
-  const E = lire("cap-echeance"), t = lire("cap-taux"), n = Math.round(lire("cap-duree")), mode = $("cap-mode").value;
+  const E = lire("cap-echeance"), t = tauxAnnuel("cap-taux"), n = Math.round(lire("cap-duree")), mode = $("cap-mode").value;
   const err = verifier([[E > 0, "Indiquez la mensualité souhaitée."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [n > 0, "Indiquez une durée d'au moins 1 mois."]]);
   if (err) return afficher("cap", 0, [], err);
   const r = t / 1200, C = capital(E, r, n, mode), I = interetsTotaux(C, r, n, mode);
@@ -497,7 +530,7 @@ function calcCapacite() {
 /* ============ 3. Quotité cessible ============ */
 function calcQuotite() {
   const S = lire("quo-salaire"), d = lire("quo-endet"), enc = lire("quo-encours") || 0,
-        t = lire("quo-taux"), n = Math.round(lire("quo-duree")), mode = $("quo-mode").value;
+        t = tauxAnnuel("quo-taux"), n = Math.round(lire("quo-duree")), mode = $("quo-mode").value;
   const err = verifier([[S > 0, "Indiquez le salaire net mensuel."], [d > 0 && d <= 100, "Le taux d'endettement doit être compris entre 0 et 100 %."],
                         [t >= 0, "Indiquez un taux de 0 % ou plus."], [n > 0, "Indiquez une durée d'au moins 1 mois."]]);
   if (err) return afficher("quo", 0, [], err);
@@ -512,7 +545,7 @@ function calcQuotite() {
 
 /* ============ 4. Salaire requis ============ */
 function calcSalaire() {
-  const C = lire("sal-capital"), t = lire("sal-taux"), n = Math.round(lire("sal-duree")), q = lire("sal-quotite"), mode = $("sal-mode").value;
+  const C = lire("sal-capital"), t = tauxAnnuel("sal-taux"), n = Math.round(lire("sal-duree")), q = lire("sal-quotite"), mode = $("sal-mode").value;
   const err = verifier([[C > 0, "Indiquez le montant du crédit."], [t >= 0, "Indiquez un taux de 0 % ou plus."],
                         [n > 0, "Indiquez une durée d'au moins 1 mois."], [q > 0 && q <= 100, "La quotité doit être comprise entre 0 et 100 %."]]);
   if (err) return afficher("sal", 0, [], err);
@@ -529,7 +562,7 @@ function calcCapitalisation() {
   $("pla-libelle").textContent = avance ? "À rembourser à l'échéance" : "Valeur finale";
   $("pla-champ-frequence").classList.toggle("cache", avance);
 
-  const P = lire("pla-capital"), t = lire("pla-taux"), m = Math.round(lire("pla-duree"));
+  const P = lire("pla-capital"), t = tauxAnnuel("pla-taux"), m = Math.round(lire("pla-duree"));
   const err = verifier([[P > 0, "Indiquez le montant."], [t >= 0, "Indiquez un taux de 0 % ou plus."], [m > 0, "Indiquez une maturité d'au moins 1 mois."]]);
   if (err) return afficher("pla", 0, [], err);
   const pct = x => x.toFixed(2).replace(".", ",") + " %";
@@ -577,6 +610,14 @@ function majAide(el) {
   if (aide) aide.textContent = dureeEnClair(Math.round(lire(el.id)));
 }
 document.querySelectorAll("input.duree").forEach(majAide);
+document.querySelectorAll("input.taux-interet").forEach(el => el.addEventListener("input", () => majAideTaux(el.id)));
+document.querySelectorAll("select.periode").forEach(sel => sel.addEventListener("change", () => {
+  changerPeriode(sel.value);
+  const ecran = sel.closest(".ecran"); if (ecran) window[ecran.dataset.calc]();
+}));
+let periodeInitiale = "mois";
+try { periodeInitiale = localStorage.getItem("solidis-periode-taux") || "mois"; } catch (e) {}
+changerPeriode(periodeInitiale);
 afficherEcran();
 </script>
 </body>

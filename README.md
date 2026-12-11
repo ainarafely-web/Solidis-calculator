@@ -19,7 +19,7 @@ Calculatrice web pour le calcul d’échéanciers de prêts, d’intérêts capi
   - *Avance* : intérêts simples payés avec le capital à l'échéance, montant à rembourser
   - *Placement* : intérêts capitalisés (5 fréquences), valeur finale et taux effectif annuel
 
-Les résultats se recalculent pendant la saisie ; les montants s'affichent avec les espaces des milliers.
+Chaque taux d'intérêt se saisit **par mois ou par an** (taux proportionnel : 1,85 %/mois = 22,2 %/an) ; le choix est mémorisé sur le téléphone. Les résultats se recalculent pendant la saisie ; les montants s'affichent avec les espaces des milliers.
 
 ## 🚀 Accès Rapide
 
